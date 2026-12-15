@@ -34,16 +34,24 @@ html, body {
 <script src="app.js"></script>
 
 <script>
+// Reload only when the site answers, so a network blip never leaves the
+// TV stuck on a browser error page.
+function safeReload() {
+  fetch("./playlist.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => { if (r.ok) window.location.reload(); })
+    .catch(() => {});
+}
+
 const REFRESH_INTERVAL = 30 * 60 * 1000;
 
-setTimeout(() => {
-  window.location.reload();
+setInterval(() => {
+  safeReload();
 }, REFRESH_INTERVAL);
 
 setTimeout(() => {
   const stage = document.getElementById("stage");
   if (!stage || stage.children.length === 0) {
-    window.location.reload();
+    safeReload();
   }
 }, 10000);
 
